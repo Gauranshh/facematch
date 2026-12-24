@@ -1,17 +1,15 @@
 __pycache__/
 *.pyc
-.venv/
-venv/
+.env
+data/
+models/*.onnx
+models/*.zip
+models/*.part
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
-.DS_Store
-# downloaded models (fetched by download_models.py)
-models/*.onnx
-# local data
-*.db
-*.db-wal
-*.db-shm
-.facematch/
-dist/
-build/
+.venv/
+node_modules/
+backups/
+import/
+*.dump

@@ -1,73 +1,58 @@
-"""Shared fixtures: one throw-away data directory and a small public-domain photo library per test session."""
 import os
+import subprocess
 import sys
 import tempfile
+import uuid
 from pathlib import Path
 
-_tmp = tempfile.mkdtemp(prefix="facematch-test-")
-os.environ["FACEMATCH_DATA"] = str(Path(_tmp) / "data")
-os.environ["FACEMATCH_NO_BROWSER"] = "1"
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import pytest
 
-import pytest  # noqa: E402
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
-ORIGIN = {"Origin": "http://localhost"}
-
-
-class Client:
-    """Thin wrapper around Flask's test client that sends the Origin header the CSRF check expects."""
-
-    def __init__(self, app):
-        self.c = app.test_client()
-
-    def _kw(self, kw):
-        kw.setdefault("headers", {}).update(ORIGIN)
-        kw.setdefault("base_url", "http://localhost")
-        return kw
-
-    def get(self, url, **kw): return self.c.get(url, **self._kw(kw))
-    def post(self, url, **kw): return self.c.post(url, **self._kw(kw))
-    def patch(self, url, **kw): return self.c.patch(url, **self._kw(kw))
-    def delete(self, url, **kw): return self.c.delete(url, **self._kw(kw))
+BASE = os.environ.get("FM_TEST_DATABASE_URL", "postgresql://postgres@localhost:54329/postgres")
 
 
 @pytest.fixture(scope="session")
-def lib(tmp_path_factory):
-    """Photos: 4 of the same face in folder 'a', 2 in folder 'b' (private), and 1 face-less picture."""
-    from PIL import Image, ImageEnhance, ImageOps
+def env():
+    import psycopg
+    dbname = "fmtest_" + uuid.uuid4().hex[:8]
+    with psycopg.connect(BASE, autocommit=True) as c:
+        c.execute(f'CREATE DATABASE "{dbname}"')
+    base = BASE.rsplit("/", 1)[0]
+    os.environ["FM_DATABASE_URL"] = f"{base}/{dbname}"
+    data = tempfile.mkdtemp(prefix="fmdata_")
+    os.environ["FM_DATA_DIR"] = data
+    os.environ["FM_SECURE_COOKIE"] = "0"
+    os.environ["FM_VIDEO_SEGMENT_S"] = "5"          # force a multi-segment video in tests
+    os.environ["FM_POLL_S"] = "0.05"
+    os.environ["FM_SIGNUP_PER_HOUR"] = "1000"
+    from app import config, db, main, worker   # noqa: E402  (import after env is set)
+    from fastapi.testclient import TestClient
+    with TestClient(main.app, base_url="http://testserver") as client:
+        yield {"client": client, "config": config, "db": db, "worker": worker, "data": Path(data), "dbname": dbname}
+    with psycopg.connect(BASE, autocommit=True) as c:
+        c.execute(f'DROP DATABASE IF EXISTS "{dbname}" WITH (FORCE)')
+
+
+@pytest.fixture(scope="session")
+def media_files(tmp_path_factory):
+    """A portrait, a no-face picture, and a 12 s video with the face in the middle."""
+    import cv2
     from skimage import data
-    root = tmp_path_factory.mktemp("photos")
-    (root / "a").mkdir(); (root / "b").mkdir()
-    face = Image.fromarray(data.astronaut())
-    for i in range(4):
-        im = ImageOps.mirror(face) if i % 2 else face
-        ImageEnhance.Brightness(im).enhance(0.8 + 0.1 * i).save(root / "a" / f"IMG_{i}.jpg")
-    for i in range(2):
-        face.resize((600, 600)).save(root / "b" / f"SECRET_{i}.jpg")
-    Image.fromarray(data.coffee()).save(root / "a" / "coffee.jpg")
-    face.save(root / "ref.jpg")
-    return root
-
-
-@pytest.fixture(scope="session")
-def env(lib):
-    """A running app with an admin, a member limited to folder 'a', and everything indexed."""
-    from facematch import auth, db, server
-    app = server.init_app(start_threads=False)
-    admin = Client(app)
-    r = admin.post("/api/auth/setup", json=dict(username="admin", display="Admin", password="correct horse 1"))
-    assert r.status_code == 200, r.get_json()
-    ids = {}
-    for name in ("a", "b"):
-        r = admin.post("/api/sources", json=dict(path=str(lib / name)))
-        assert r.status_code == 200, r.get_json()
-        ids[name] = r.get_json()["id"]
-    assert server.indexer.wait(180)
-    r = admin.post("/api/admin/users", json=dict(username="sam", display="Sam", role="member", all_sources=False, sources=[ids["a"]]))
-    assert r.status_code == 200
-    invite = r.get_json()["invite"].split("/")[-1]
-    member = Client(app)
-    r = member.post(f"/api/auth/invite/{invite}", json=dict(password="samspassword1"))
-    assert r.status_code == 200, r.get_json()
-    yield dict(app=app, admin=admin, member=member, anon=Client(app), ids=ids, lib=lib, server=server, db=db, auth=auth)
-    server.shutdown()
+    d = tmp_path_factory.mktemp("media")
+    face = cv2.cvtColor(data.astronaut(), cv2.COLOR_RGB2BGR)
+    noface = cv2.cvtColor(data.coffee(), cv2.COLOR_RGB2BGR)
+    cv2.imwrite(str(d / "portrait.jpg"), face)
+    cv2.imwrite(str(d / "portrait_flipped.jpg"), cv2.flip(face, 1))
+    cv2.imwrite(str(d / "coffee.jpg"), noface)
+    cv2.imwrite(str(d / "f.png"), cv2.resize(face, (640, 640)))
+    cv2.imwrite(str(d / "n.png"), cv2.resize(noface, (640, 640)))
+    # 3 s no face | 4 s face | 5 s no face   -> face visible roughly 3000..7000 ms
+    lst = d / "list.txt"
+    lst.write_text("file 'n.png'\nduration 3\nfile 'f.png'\nduration 4\nfile 'n.png'\nduration 5\nfile 'n.png'\n")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-vf", "fps=10,format=yuv420p",
+                    "-c:v", "libx264", "-t", "12", str(d / "clip.mp4")], check=True)
+    # a non-browser-friendly container/codec to exercise the proxy path
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(d / "clip.mp4"), "-c:v", "mpeg4", str(d / "old.avi")], check=True)
+    return d

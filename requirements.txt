@@ -1,8 +1,11 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+gunicorn>=22.0
+psycopg[binary,pool]>=3.2
+pgvector>=0.3
+python-multipart>=0.0.9
+numpy>=1.26
 opencv-python-headless>=4.9
-numpy
-flask
-waitress
-pillow
-pillow-heif
-onnxruntime        # only needed for the optional "Accurate" model
-watchdog           # instant detection of new photos
+pillow>=10.3
+pillow-heif>=0.16
+anyio>=4.3

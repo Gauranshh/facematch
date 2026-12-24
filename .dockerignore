@@ -1,8 +1,9 @@
 .git
-.github
-.venv
-__pycache__
+data
 tests
-docs
-*.md
-models/*.onnx
+.env
+__pycache__
+*.pyc
+.pytest_cache
+backups
+import

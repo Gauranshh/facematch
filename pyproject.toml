@@ -1,18 +1,19 @@
 [project]
 name = "facematch"
-version = "3.0.0"
-description = "Private, self-hosted face search for your photo library"
-readme = "README.md"
-requires-python = ">=3.9"
-license = { text = "MIT" }
+version = "4.0.0"
+description = "Private face search across photos and videos"
+requires-python = ">=3.11"
+license = "AGPL-3.0-only"
+authors = [{name = "Gauransh Bhartia"}]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E701", "E702", "E731", "B008", "B904", "E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
-
-[tool.ruff]
-line-length = 200
-target-version = "py39"
-
-[tool.ruff.lint]
-select = ["E9", "F"]
+filterwarnings = ["ignore::DeprecationWarning"]

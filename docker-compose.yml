@@ -1,21 +1,75 @@
-# docker compose up -d      ->  http://localhost:8765
-# First start: create the admin account in the browser. From another device the page asks for a
-# one-time setup code, printed by:  docker compose logs facematch
-# (or skip that by setting FACEMATCH_ADMIN_USER / FACEMATCH_ADMIN_PASSWORD below.)
+# FaceMatch 4 — everything in one command:   docker compose up -d --build
+# Then open http://localhost:8000  (the first account you create becomes the admin).
+#
+# More indexing power:    docker compose up -d --scale worker=4
+# Public HTTPS site:      docker compose --profile https up -d      (see DEPLOY.md)
+name: facematch
+
+x-app: &app
+  build:
+    context: .
+    args:
+      FM_RECOGNIZER: ${FM_RECOGNIZER:-arcface}
+  restart: unless-stopped
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    FM_DATABASE_URL: postgresql://facematch:${POSTGRES_PASSWORD:-change-me}@db:5432/facematch
+  volumes:
+    - ${FM_DATA_PATH:-./data}:/data
+    - ${FM_IMPORT_PATH:-./import}:/import:ro      # optional: a folder/drive of existing photos to index in place
+  depends_on:
+    db: {condition: service_healthy}
+
 services:
-  facematch:
-    build: .
+  db:
+    image: pgvector/pgvector:pg16
     restart: unless-stopped
-    ports: ["8765:8765"]
     environment:
-      # FACEMATCH_ADMIN_USER: admin
-      # FACEMATCH_ADMIN_PASSWORD: choose-a-long-password
-      # Behind an HTTPS reverse proxy (see Caddyfile.example), also set:
-      # FACEMATCH_TRUST_PROXY: "1"
-      TZ: UTC
+      POSTGRES_USER: facematch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: facematch
+    command: >
+      postgres
+      -c shared_buffers=${PG_SHARED_BUFFERS:-1GB}
+      -c effective_cache_size=${PG_CACHE_SIZE:-3GB}
+      -c maintenance_work_mem=512MB
+      -c max_connections=200
+      -c max_parallel_workers_per_gather=4
+      -c wal_compression=on
     volumes:
-      - facematch-data:/data                    # index, thumbnails, accounts (survives restarts)
-      - /path/to/your/photos:/photos:ro         # <- EDIT: your photos / external drive (read-only is fine)
-      - /path/to/exports:/exports               # <- EDIT: only needed for "Save to folder"
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U facematch -d facematch"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    shm_size: 512mb
+
+  api:
+    <<: *app
+    ports: ["${FM_PORT:-8000}:8000"]
+    deploy: {resources: {limits: {memory: 2g}}}
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker", "--procs", "${FM_WORKERS:-2}"]
+    healthcheck: {disable: true}
+    stop_grace_period: 40s
+
+  caddy:
+    profiles: [https]
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      FM_DOMAIN: ${FM_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [api]
+
 volumes:
-  facematch-data:
+  pgdata:
+  caddy_data:

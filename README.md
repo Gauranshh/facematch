@@ -1,144 +1,117 @@
-<div align="center">
+# FaceMatch 4
 
-# FaceMatch
+Private face search for **photos and videos**. Add a photo of a person and FaceMatch finds every photo they appear in
+and every video they appear in, with the exact moments on a timeline. Built for shared, busy servers: many accounts,
+very large libraries, files of any size.
 
-**Find anyone in thousands of photos — privately, on your own computer.**
+**Created by [Gauransh Bhartia](https://github.com/Gauranshh).** Free to use, share and change under the AGPL-3.0, as long as
+this credit stays (see [Licence and credit](#licence-and-credit)).
 
-Upload a face (or pick a person), and FaceMatch shows every photo they appear in across your folders, albums and external drives.
-Everything runs locally; your pictures never leave your machine.
+[![CI](https://github.com/Gauranshh/facematch/actions/workflows/ci.yml/badge.svg)](https://github.com/Gauranshh/facematch/actions)
 
-[![CI](https://github.com/Gauranshh/facematch/actions/workflows/ci.yml/badge.svg)](https://github.com/Gauranshh/facematch/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.9%2B-3b6ea5)
-![License](https://img.shields.io/badge/license-MIT-green)
+## What it does
 
-<img src="docs/screenshots/find.png" alt="Search results for one person" width="900">
+- **Photos and videos.** Faces are found in photos (JPG, PNG, HEIC, WebP, TIFF…) and inside videos (MP4, MOV, MKV, AVI, WebM…).
+  A video result shows *when* the person is on screen; tap a timestamp to play from there.
+- **Any size.** Uploads are chunked and resumable: a 50 GB video survives a dropped connection or a closed tab.
+  Whole folders can be uploaded, and an existing archive (external drive, NAS) can be indexed **in place** without copying.
+- **Busy servers.** PostgreSQL + pgvector, a durable job queue, and as many indexing workers as you have CPU cores.
+  Uploads and searches stay fast while indexing runs in the background.
+- **Many people.** Sign-up, per-account private libraries, storage quotas, an admin panel, full account deletion.
+- **Phone-first.** Installable app (PWA), bottom tab bar, camera/selfie search, six themes.
+- **Private.** Nothing leaves your server. Accounts cannot see each other's files.
 
-</div>
+## Run it (5 minutes)
 
-## Why it exists
-
-Most photo libraries are a pile of folders. Finding "every picture of Mum" means scrolling for an evening. FaceMatch analyses each photo **once**,
-keeps a compact index on disk, and from then on every search is instant — whether you have 100 photos or 2 TB.
-
-## Features
-
-| | |
-|---|---|
-| **Instant search** | Index once; each search takes milliseconds. Face grouping benchmarked on 240,000 synthetic faces. |
-| **Accounts** | Admin and member roles, invite links, per-folder access, view-only members, audit log. Each person's named people are private. |
-| **Instant new-photo detection** | A filesystem watcher indexes photos the moment they are copied in (polling fallback for network drives). |
-| **People** | Faces are grouped automatically; name someone once and find their photos in one click. Search two people together. |
-| **Learns from you** | Mark results "this is them / not them" and the search sharpens — permanently for saved people. |
-| **Filters** | Year, solo shots vs. groups, folder, hide blurry faces, include videos (frame sampling). |
-| **Share & export** | Expiring, revocable share links with a public viewer; streaming `.zip` download; copy to a folder (flat / by year / original structure). |
-| **Two models** | Fast SFace by default; optional ArcFace for harder cases (children, side views, ageing). Switching carries your people over. |
-| **Platform mode** | Optional open sign-up, private per-person uploads with quotas, account deletion, privacy notice. |
-| **Themes** | Six accent palettes × light / dark / auto, remembered per account. Installable as an app (PWA). |
-| **Safe at scale** | Background multi-process indexing, resumable, pausable, never touches your originals. Daily index backups. |
-
-<table>
-<tr><td><img src="docs/screenshots/people.png" alt="People"></td><td><img src="docs/screenshots/library.png" alt="Library"></td></tr>
-<tr><td><img src="docs/screenshots/admin.png" alt="Admin overview"></td><td><img src="docs/screenshots/users.png" alt="Add a user"></td></tr>
-<tr><td><img src="docs/screenshots/find-dark.png" alt="Dark theme"></td><td><img src="docs/screenshots/find-fern.png" alt="Fern theme"></td></tr>
-</table>
-
-## Quick start
-
-**Windows** — double-click `start.bat`. **macOS / Linux** — `./start.sh`. Both create a virtual environment, install dependencies,
-download the small face models (~39 MB) and open <http://localhost:8765>. The first screen creates the admin account.
+You need [Git](https://git-scm.com/downloads) and [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Windows/macOS, and it must be running).
+The first build downloads the tools and face models and needs about 5 GB of free disk space.
 
 ```bash
-# or by hand
-python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python run.py
+git clone https://github.com/Gauranshh/facematch.git
+cd facematch
+cp .env.example .env          # Windows PowerShell: copy .env.example .env
+# edit .env: set POSTGRES_PASSWORD, and FM_DATA_PATH if files should live on another drive
+docker compose up -d --build
 ```
 
-Then: **Library → Add folder**, wait for the first scan, and go to **Find**.
+Open <http://localhost:8000>. The first account you create becomes the admin.
+More indexing power: `docker compose up -d --scale worker=4`. A public HTTPS site: see **[DEPLOY.md](DEPLOY.md)**.
 
-### Docker
+Index photos you already have on the server (no re-upload):
 
 ```bash
-# edit the two volume paths in docker-compose.yml, then
-docker compose up -d
-docker compose logs facematch      # shows the one-time setup code if you open it from another device
+# in .env:  FM_IMPORT_PATH=D:/Photos     (or /mnt/archive)   then:  docker compose up -d
+docker compose exec api python -m app.import_folder --user YOURNAME /import
 ```
-
-Mount your photos read-only (`/photos`) and add `/photos` as a folder in the Library tab.
-
-### Run as a service (Linux)
-See [`facematch.service`](facematch.service). Set `FACEMATCH_ADMIN_USER` / `FACEMATCH_ADMIN_PASSWORD` to skip the setup screen on unattended installs.
-
-## Run it as a public platform
-
-Turn on **Admin → Platform → Let anyone create an account** and people get a *Create an account* link on the sign-in page. Each person
-uploads their own photos (stored privately, with a per-person storage limit) and searches only those. They can delete photos or their whole account at any time.
-See **[DEPLOY.md](DEPLOY.md)** for putting it on a server with HTTPS (`docker-compose.platform.yml` is a one-command setup).
-
-On a phone, open the site and choose **Install** / **Add to Home Screen** — it runs full-screen like an app.
-
-## Letting other people in
-
-1. **Admin → Users → Add user**, choose which folders they may see, and copy their invite link to them.
-2. They open the link, pick a password, and see only their folders. Their named people and share links are theirs alone.
-3. To reach the site from other devices: `FACEMATCH_HOST=0.0.0.0`, and put HTTPS in front ([`Caddyfile.example`](Caddyfile.example)) with `FACEMATCH_TRUST_PROXY=1`.
 
 ## How it works
 
-```mermaid
-flowchart LR
-  subgraph Disk["Your photos (read-only)"]
-    F[Folders / drives]
-  end
-  F -- watchdog events + periodic rescan --> Q[Job queue]
-  Q --> P["Process pool<br/>YuNet detect → SFace / ArcFace embed"]
-  P --> DB[(SQLite<br/>faces · photos · accounts)]
-  DB -- load once, append live --> S["In-memory index<br/>chunked float32/16 matrix"]
-  U[Browser] -- session cookie --> A["Flask + waitress<br/>auth · ACL · API"]
-  A -- query vector --> S
-  S -- best face per photo --> A
-  A --> U
+```
+ browser / phone app ──HTTPS──▶  api (FastAPI, N processes)  ──▶  PostgreSQL + pgvector
+        │  chunked, resumable          │  streams to disk             users · media · faces (vectors) · job queue
+        │  uploads (8 MB pieces)       ▼                                      ▲
+        │                         data volume                                  │ claims jobs (SKIP LOCKED)
+        └─ search: photo ─▶ face ─▶ vector search ◀──── workers (N processes, any machine) ── ffmpeg · YuNet · ArcFace
 ```
 
-* **Detection and recognition** use OpenCV's YuNet detector and SFace (128-d) or ArcFace (512-d) embeddings on the CPU — no GPU, no cloud.
-* **Search** is a matrix–vector product over all stored faces (in 100k-face chunks) followed by a per-photo best match, with feedback folded in as
-  a Rocchio-style positive centroid and a negative penalty. Folder permissions are applied *inside* the query, so a member's search cannot reach other folders.
-* **Indexing** is incremental (size + mtime), uses low-priority worker processes, commits in batches, and decodes JPEGs at reduced size for speed.
-* **People discovery** clusters faces greedily by quality, merges near-duplicate groups, and stores results in a shared pool; each user claims groups into their own private list.
+1. **Upload** pieces are appended to a temp file and moved into place atomically. Duplicates (same bytes) are skipped.
+2. **Photos:** decode (fast reduced-size JPEG decode), detect faces (YuNet), embed each face (ArcFace, 512-d; faces are looked for at several image sizes so both tiny and very large faces are found), store the vector.
+3. **Videos:** probe with ffprobe, split long videos into segments (default 10 min) that different workers process in parallel.
+   Frames are sampled (default 1 per second); the same face across consecutive frames is merged into one *appearance*
+   with start and end times, and a few representative faces per appearance are stored.
+4. **Search:** the query photo's face becomes a vector; PostgreSQL finds the closest stored faces. Up to about 2 million
+   faces per account the scan is *exact* (nothing missed, ~0.1 s per 300k faces); beyond that it switches to an HNSW index.
+5. Videos that browsers can't play (HEVC, AVI, MKV…) get a background H.264 copy for the in-app player; the original stays untouched.
 
-## Configuration
+## Measured on this code
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `FACEMATCH_DATA` | `~/.facematch` | Where the index, thumbnails, accounts and logs live |
-| `FACEMATCH_HOST` / `FACEMATCH_PORT` | `127.0.0.1` / `8765` | Listen address |
-| `FACEMATCH_ADMIN_USER` / `FACEMATCH_ADMIN_PASSWORD` | – | Create the first admin from the environment (unattended installs) |
-| `FACEMATCH_TRUST_PROXY` | – | Set to `1` behind an HTTPS reverse proxy |
-| `FACEMATCH_NO_BROWSER` | – | Don't open a browser on start |
+| What | Result |
+|---|---|
+| 40 accounts uploading simultaneously | all succeeded, upload p95 0.6 s, library listing p50 75 ms |
+| 3 GB upload | 110 MB/s, API memory flat (streamed) |
+| 10-min 720p video, 4 worker processes | indexed in 23 s (~26× real time); all 10 appearances at the right timestamps |
+| Photo indexing | ~11 photos/s per process at ~1000 px, ~6/s per process at 12 MP |
+| Search, one account, 300k faces (exact) | 86 ms |
+| Database size | ≈ 1.4 KB per face (vector + index) plus a ~3 KB thumbnail crop |
 
-Command line (headless servers): `python cli.py add ~/Pictures`, `python cli.py find --face me.jpg --out ./me`.
+Numbers come from a 16-core test machine; your hardware will differ. `pytest` runs 35 tests (indexing, video timestamps,
+resumable upload, isolation between accounts, quotas, throttling, corrupt files, account deletion, folder import).
 
-## Privacy, security and the law
+## Honest limits
 
-* Everything stays on your machine. The only network use is downloading the models.
-* Face embeddings are **biometric data**. Many places (GDPR, Illinois BIPA, and others) require consent from the people in your photos
-  when you process their faces, especially if you run this for other people or an organisation. You are responsible for lawful use.
-* Security design and limits are described in [SECURITY.md](SECURITY.md). Report vulnerabilities privately.
+- Recognition quality is that of the ArcFace model. Measured on 13,233 public photos (LFW, 5,749 people) at the default
+  threshold 0.40: **99.95% precision, 99.8% recall, and no mother/father–child false matches** (see [BENCHMARK.md](BENCHMARK.md)).
+  That is not 100%: identical twins are indistinguishable to any face model, and some siblings stay close
+  (0.6% of sibling photo pairs at 0.40; none at 0.50). Real phone photos are harder than LFW.
+- **Relatives showing up as you?** Make sure `.env` says `FM_RECOGNIZER=arcface` (SFace confuses relatives: 72% precision,
+  13% of mother–child pairs matched), then `docker compose exec api python -m app.reindex`. Search with 2–3 sharp, front-facing
+  photos of yourself in *Same person* mode, press *Not this person* once on a relative's photo (hid every remaining relative photo
+  in the benchmark), or set `FM_MATCH_THRESHOLD=0.45`–`0.50`.
+- Blurry, beauty-filtered, tiny or turned faces carry less detail; they are flagged when indexed and must match more
+  closely (`FM_LOWQ_EXTRA`). `FM_RECOGNIZER=sface` is 3–6x faster but makes far more false matches; `glint` is 4x slower and
+  was *worse* on relatives in our test.
+- Videos are sampled (1 frame/s by default): appearances shorter than about a second can be missed. `FM_VIDEO_FPS=2` doubles coverage and time.
+- One server holds the files. Spread *compute* with more workers/machines (they need the same data volume, e.g. NFS); S3-style object storage is not built in.
+- Face data is biometric data. Check the law where you and your users live, fill in `web/privacy.html`, and read [SECURITY.md](SECURITY.md).
 
-## Development
+## Develop
 
 ```bash
-pip install -r requirements.txt -r requirements-dev.txt
-python download_models.py
-ruff check . && python -m pytest        # 31 tests: auth, folder isolation, sign-up and uploads, shares, live detection, clustering
+pip install -r requirements-dev.txt
+python -m app.models                      # downloads the face models
+export FM_TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres   # a Postgres with pgvector
+pytest
 ```
 
-CI runs the suite on Linux, Windows and macOS and builds the Docker image. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Layout: `app/` (API, workers, face + video code, schema) · `web/` (the app, plain JS modules, no build step) · `tests/` · `deploy/`.
 
-## Credits
+## Licence and credit
 
-* [OpenCV Zoo](https://github.com/opencv/opencv_zoo) — YuNet and SFace models; [InsightFace](https://github.com/deepinsight/insightface) — optional ArcFace model (non-commercial research licence — check it before commercial use).
-* Fonts: Bricolage Grotesque and Instrument Sans (SIL OFL, in `static/fonts`).
-* Screenshots use the public-domain NASA portrait bundled with scikit-image.
+© 2026 **Gauransh Bhartia**. FaceMatch's code is licensed under the [GNU AGPL v3](LICENSE) with the attribution terms in [NOTICE](NOTICE):
 
-Built by Gauransh. MIT licensed.
+- You may use, share and change it, including commercially.
+- Keep the copyright notices, the NOTICE file and the "FaceMatch, created by Gauransh Bhartia" line in the app.
+- If you share it, or run a changed version for other people over a network, offer them your source code under the same licence.
+
+The face models are **not** covered by this licence. The default one (ArcFace, from InsightFace) is for **non-commercial research use only**;
+for commercial use see [THIRD_PARTY.md](THIRD_PARTY.md).

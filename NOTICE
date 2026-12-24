@@ -1,0 +1,27 @@
+FaceMatch
+Copyright (C) 2026 Gauransh Bhartia (https://github.com/Gauranshh)
+Original project: https://github.com/Gauranshh/facematch
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License, version 3, as published by
+the Free Software Foundation. It comes with ABSOLUTELY NO WARRANTY. See the
+LICENSE file for the full terms.
+
+Additional terms under section 7 of the GNU Affero General Public License v3
+---------------------------------------------------------------------------
+
+1. Author attribution (section 7(b)). You must preserve this NOTICE file, and
+   the following attribution in the Appropriate Legal Notices displayed by the
+   user interface of this program and of works based on it (in this program,
+   the sign-in screen and the Account screen):
+
+       FaceMatch, created by Gauransh Bhartia
+       https://github.com/Gauranshh/facematch
+
+2. Origin (section 7(c)). You must not misrepresent the origin of this
+   program. Modified versions must be marked in a reasonable way as different
+   from the original.
+
+Third-party software, fonts and face models have their own licences. See
+THIRD_PARTY.md. In particular, the default face model is for non-commercial
+research use only.

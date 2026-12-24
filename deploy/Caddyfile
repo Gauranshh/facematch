@@ -1,0 +1,14 @@
+# Automatic HTTPS (Let's Encrypt) for {$FM_DOMAIN}. Point the domain's DNS at this server first.
+{$FM_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 0      # no cap; FaceMatch enforces per-file and per-user limits itself
+	}
+	reverse_proxy api:8000 {
+		flush_interval -1
+		transport http {
+			read_timeout 15m
+			write_timeout 15m
+		}
+	}
+}

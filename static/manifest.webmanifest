@@ -1,3 +1,0 @@
-{"id":"/","name":"FaceMatch","short_name":"FaceMatch","description":"Find people in your photos — privately","start_url":"/","scope":"/","display":"standalone","orientation":"portrait-primary","background_color":"#0b2238","theme_color":"#0b2238","categories":["photo","productivity"],
- "icons":[{"src":"/static/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/static/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"/static/icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"},{"src":"/static/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}],
- "shortcuts":[{"name":"Find a person","url":"/#find"},{"name":"My photos","url":"/#photos"}]}

@@ -1,0 +1,535 @@
+{
+ "sface": {
+  "t=0.36 enrol=1": {
+   "precision_micro": 0.4252,
+   "precision_macro": 0.2131,
+   "recall_macro": 0.9965,
+   "relative_photo_leak": {
+    "mother-child": 0.0356,
+    "father-child": 0.0273,
+    "siblings": 0.26,
+    "identical twins": 1.0
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 23,
+   "worst": [
+    "Princess_Caroline->Princess_Stephanie",
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Ashley_Olsen->Mary-Kate_Olsen"
+   ]
+  },
+  "t=0.36 enrol=3": {
+   "precision_micro": 0.4991,
+   "precision_macro": 0.4284,
+   "recall_macro": 0.9977,
+   "relative_photo_leak": {
+    "mother-child": 0.0231,
+    "father-child": 0.0127,
+    "siblings": 0.3665,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 10,
+   "worst": [
+    "George_W_Bush->Jeb_Bush",
+    "Princess_Caroline->Princess_Stephanie",
+    "Mary-Kate_Olsen->Ashley_Olsen"
+   ]
+  },
+  "t=0.40 enrol=1": {
+   "precision_micro": 0.6837,
+   "precision_macro": 0.4208,
+   "recall_macro": 0.9949,
+   "relative_photo_leak": {
+    "mother-child": 0.0166,
+    "father-child": 0.0041,
+    "siblings": 0.165,
+    "identical twins": 1.0
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 19,
+   "worst": [
+    "Princess_Caroline->Princess_Stephanie",
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Ashley_Olsen->Mary-Kate_Olsen"
+   ]
+  },
+  "t=0.40 enrol=3": {
+   "precision_micro": 0.64,
+   "precision_macro": 0.6554,
+   "recall_macro": 0.9977,
+   "relative_photo_leak": {
+    "mother-child": 0.0077,
+    "father-child": 0.0012,
+    "siblings": 0.223,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 8,
+   "worst": [
+    "Princess_Caroline->Princess_Stephanie",
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "George_W_Bush->Jeb_Bush"
+   ]
+  },
+  "t=0.45 enrol=1": {
+   "precision_micro": 0.9389,
+   "precision_macro": 0.7548,
+   "recall_macro": 0.969,
+   "relative_photo_leak": {
+    "mother-child": 0.0032,
+    "father-child": 0.0,
+    "siblings": 0.0779,
+    "identical twins": 1.0
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 13,
+   "worst": [
+    "Princess_Caroline->Princess_Stephanie",
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Ashley_Olsen->Mary-Kate_Olsen"
+   ]
+  },
+  "t=0.45 enrol=3": {
+   "precision_micro": 0.8957,
+   "precision_macro": 0.8773,
+   "recall_macro": 0.9885,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0233,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 4,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Jeb_Bush->George_W_Bush",
+    "George_W_Bush->Jeb_Bush"
+   ]
+  },
+  "t=0.50 enrol=1": {
+   "precision_micro": 0.9892,
+   "precision_macro": 0.8637,
+   "recall_macro": 0.9051,
+   "relative_photo_leak": {
+    "mother-child": 0.0032,
+    "father-child": 0.0,
+    "siblings": 0.0,
+    "identical twins": 1.0
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 7,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Ashley_Olsen->Mary-Kate_Olsen",
+    "Tamara_Mowry->Tia_Mowry"
+   ]
+  },
+  "t=0.50 enrol=3": {
+   "precision_micro": 0.9931,
+   "precision_macro": 0.9462,
+   "recall_macro": 0.9154,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0006,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 2,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Jeb_Bush->George_W_Bush"
+   ]
+  },
+  "t=0.55 enrol=1": {
+   "precision_micro": 0.9941,
+   "precision_macro": 0.8899,
+   "recall_macro": 0.8154,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0,
+    "identical twins": 0.9444
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 6,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Tamara_Mowry->Tia_Mowry",
+    "Tia_Mowry->Tamara_Mowry"
+   ]
+  },
+  "t=0.55 enrol=3": {
+   "precision_micro": 0.9992,
+   "precision_macro": 0.9667,
+   "recall_macro": 0.8559,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 1,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen"
+   ]
+  }
+ },
+ "arcface": {
+  "t=0.36 enrol=1": {
+   "precision_micro": 0.9664,
+   "precision_macro": 0.8805,
+   "recall_macro": 0.9989,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0279,
+    "identical twins": 1.0
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 9,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Ashley_Olsen->Mary-Kate_Olsen",
+    "Tamara_Mowry->Tia_Mowry"
+   ]
+  },
+  "t=0.36 enrol=3": {
+   "precision_micro": 0.997,
+   "precision_macro": 0.9593,
+   "recall_macro": 0.9977,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0051,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 3,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Serena_Williams->Venus_Williams",
+    "Jeb_Bush->George_W_Bush"
+   ]
+  },
+  "t=0.40 enrol=1": {
+   "precision_micro": 0.9825,
+   "precision_macro": 0.8973,
+   "recall_macro": 0.9875,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0185,
+    "identical twins": 1.0
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 8,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Ashley_Olsen->Mary-Kate_Olsen",
+    "Tamara_Mowry->Tia_Mowry"
+   ]
+  },
+  "t=0.40 enrol=3": {
+   "precision_micro": 0.9985,
+   "precision_macro": 0.966,
+   "recall_macro": 0.9908,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0049,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 2,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Serena_Williams->Venus_Williams"
+   ]
+  },
+  "t=0.45 enrol=1": {
+   "precision_micro": 0.995,
+   "precision_macro": 0.9048,
+   "recall_macro": 0.9262,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0,
+    "identical twins": 0.9444
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 6,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Tamara_Mowry->Tia_Mowry",
+    "Tia_Mowry->Tamara_Mowry"
+   ]
+  },
+  "t=0.45 enrol=3": {
+   "precision_micro": 0.9992,
+   "precision_macro": 0.9667,
+   "recall_macro": 0.9447,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 1,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen"
+   ]
+  },
+  "t=0.50 enrol=1": {
+   "precision_micro": 0.9949,
+   "precision_macro": 0.9,
+   "recall_macro": 0.8852,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0,
+    "identical twins": 0.9444
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 6,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Tamara_Mowry->Tia_Mowry",
+    "Tia_Mowry->Tamara_Mowry"
+   ]
+  },
+  "t=0.50 enrol=3": {
+   "precision_micro": 0.9992,
+   "precision_macro": 0.9667,
+   "recall_macro": 0.9349,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 1,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen"
+   ]
+  },
+  "t=0.55 enrol=1": {
+   "precision_micro": 0.9963,
+   "precision_macro": 0.9091,
+   "recall_macro": 0.8511,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0,
+    "identical twins": 0.7222
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 5,
+   "worst": [
+    "Tamara_Mowry->Tia_Mowry",
+    "Tia_Mowry->Tamara_Mowry",
+    "James_Phelps->Oliver_Phelps"
+   ]
+  },
+  "t=0.55 enrol=3": {
+   "precision_micro": 1.0,
+   "precision_macro": 1.0,
+   "recall_macro": 0.8713,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0,
+    "identical twins": 0.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 0,
+   "worst": []
+  }
+ },
+ "glint": {
+  "t=0.36 enrol=1": {
+   "precision_micro": 0.9203,
+   "precision_macro": 0.8411,
+   "recall_macro": 0.9989,
+   "relative_photo_leak": {
+    "mother-child": 0.0764,
+    "father-child": 0.0,
+    "siblings": 0.0899,
+    "identical twins": 1.0
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 11,
+   "worst": [
+    "Gwyneth_Paltrow->Blythe_Danner",
+    "Venus_Williams->Serena_Williams",
+    "Mary-Kate_Olsen->Ashley_Olsen"
+   ]
+  },
+  "t=0.36 enrol=3": {
+   "precision_micro": 0.9448,
+   "precision_macro": 0.8986,
+   "recall_macro": 0.9977,
+   "relative_photo_leak": {
+    "mother-child": 0.1,
+    "father-child": 0.0,
+    "siblings": 0.1592,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 5,
+   "worst": [
+    "Gwyneth_Paltrow->Blythe_Danner",
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Venus_Williams->Serena_Williams"
+   ]
+  },
+  "t=0.40 enrol=1": {
+   "precision_micro": 0.9456,
+   "precision_macro": 0.8693,
+   "recall_macro": 0.9989,
+   "relative_photo_leak": {
+    "mother-child": 0.0764,
+    "father-child": 0.0,
+    "siblings": 0.0865,
+    "identical twins": 1.0
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 10,
+   "worst": [
+    "Gwyneth_Paltrow->Blythe_Danner",
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Ashley_Olsen->Mary-Kate_Olsen"
+   ]
+  },
+  "t=0.40 enrol=3": {
+   "precision_micro": 0.953,
+   "precision_macro": 0.9196,
+   "recall_macro": 0.9977,
+   "relative_photo_leak": {
+    "mother-child": 0.1,
+    "father-child": 0.0,
+    "siblings": 0.1521,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 4,
+   "worst": [
+    "Gwyneth_Paltrow->Blythe_Danner",
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Serena_Williams->Venus_Williams"
+   ]
+  },
+  "t=0.45 enrol=1": {
+   "precision_micro": 0.957,
+   "precision_macro": 0.8789,
+   "recall_macro": 0.9834,
+   "relative_photo_leak": {
+    "mother-child": 0.0139,
+    "father-child": 0.0,
+    "siblings": 0.0661,
+    "identical twins": 1.0
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 9,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Ashley_Olsen->Mary-Kate_Olsen",
+    "Tamara_Mowry->Tia_Mowry"
+   ]
+  },
+  "t=0.45 enrol=3": {
+   "precision_micro": 0.977,
+   "precision_macro": 0.9414,
+   "recall_macro": 0.9908,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0811,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 3,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Serena_Williams->Venus_Williams",
+    "Venus_Williams->Serena_Williams"
+   ]
+  },
+  "t=0.50 enrol=1": {
+   "precision_micro": 0.9755,
+   "precision_macro": 0.8927,
+   "recall_macro": 0.9449,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0317,
+    "identical twins": 0.9444
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 8,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Tamara_Mowry->Tia_Mowry",
+    "Tia_Mowry->Tamara_Mowry"
+   ]
+  },
+  "t=0.50 enrol=3": {
+   "precision_micro": 0.9947,
+   "precision_macro": 0.9614,
+   "recall_macro": 0.9471,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0261,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 3,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Serena_Williams->Venus_Williams",
+    "Venus_Williams->Serena_Williams"
+   ]
+  },
+  "t=0.55 enrol=1": {
+   "precision_micro": 0.9913,
+   "precision_macro": 0.8958,
+   "recall_macro": 0.8911,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0062,
+    "identical twins": 0.9444
+   },
+   "searches": 76,
+   "searches_showing_a_relative": 8,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Tamara_Mowry->Tia_Mowry",
+    "Tia_Mowry->Tamara_Mowry"
+   ]
+  },
+  "t=0.55 enrol=3": {
+   "precision_micro": 0.9985,
+   "precision_macro": 0.966,
+   "recall_macro": 0.9292,
+   "relative_photo_leak": {
+    "mother-child": 0.0,
+    "father-child": 0.0,
+    "siblings": 0.0049,
+    "identical twins": 1.0
+   },
+   "searches": 37,
+   "searches_showing_a_relative": 2,
+   "worst": [
+    "Mary-Kate_Olsen->Ashley_Olsen",
+    "Serena_Williams->Venus_Williams"
+   ]
+  }
+ }
+}
