@@ -15,14 +15,16 @@ window.addEventListener('fm:unauth', () => boot());
 
 async function boot() {
   clearTimeout(pollT);
-  const st = await api('/api/auth/state').catch(() => null);
+  let why = null;
+  const st = await api('/api/auth/state').catch(e => { why = e; return null; });
+  if (why && why.status === 403) { root.replaceChildren(h('div', { class: 'auth' }, h('div', { class: 'card' }, h('h1', {}, 'Open FaceMatch on its own PC'), h('p', { class: 'lead' }, why.message)))); return; }
   if (!st) { root.replaceChildren(h('div', { class: 'auth' }, h('div', { class: 'card' }, h('h1', {}, 'Can’t reach the server'), h('p', { class: 'lead' }, 'Check your connection and try again.'), h('button', { class: 'btn primary', onclick: boot }, 'Retry')))); return; }
   setBaseThreshold(st.match_threshold);
   if (!st.user) {
     await showAuth(root, st);
     return boot();
   }
-  me = st.user;
+  me = { ...st.user, login: st.login, hasPassword: st.has_password };
   applyTheme(me.theme);
   shell();
 }

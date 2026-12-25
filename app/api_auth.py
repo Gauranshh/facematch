@@ -24,9 +24,13 @@ def public_user(u):
 def state(request: Request):
     u = security.user_from_request(request)
     with db.conn() as c:
+        owner = security.open_owner(c)
+        no_pw = c.execute("SELECT username FROM users WHERE pw_hash=%s", (security.NO_PASSWORD,)).fetchone()
         n = c.execute("SELECT count(*) AS n FROM users").fetchone()["n"]
         return {"user": public_user(u) if u else None, "needs_setup": n == 0, "signup_open": signup_open(c) or n == 0,
                 "setup_code_required": bool(config.SETUP_CODE) and n == 0,
+                "login": owner is None,                 # false = this PC only, nobody signs in
+                "has_password": no_pw is None,          # false = the local owner still has to choose one
                 "match_threshold": config.MATCH_THRESHOLD}
 
 
@@ -45,6 +49,8 @@ def signup(body: Cred, request: Request, response: Response):
         raise HTTPException(400, "Please accept the privacy terms to create an account.")
     ip = security.client_ip(request)
     with db.conn() as c:
+        if security.open_owner(c):
+            raise HTTPException(403, "This FaceMatch has no login. Set a password in Account first.")
         security.throttle(c, f"signup:{ip}", config.SIGNUP_PER_HOUR, 3600)
         security.hit(c, f"signup:{ip}")
         with c.transaction():
@@ -127,6 +133,26 @@ def change_password(body: Pw, request: Request, u=Depends(require_user)):
         c.execute("UPDATE users SET pw_hash=%s WHERE id=%s", (security.hash_password(body.new), u["id"]))
         keep = request.cookies.get(security.COOKIE)
         c.execute("DELETE FROM sessions WHERE user_id=%s AND token_hash<>%s", (u["id"], security._th(keep)))
+    return {"ok": True}
+
+
+class FirstPw(BaseModel):
+    username: str = Field(min_length=3, max_length=32)
+    new: str = Field(min_length=8, max_length=200)
+
+
+@router.post("/me/first-password")
+def first_password(body: FirstPw, response: Response, u=Depends(require_user)):
+    """Give the local owner a name and password. From then on FaceMatch asks for them (unless FM_LOGIN=0)."""
+    if not NAME_RE.match(body.username):
+        raise HTTPException(400, "Username: 3-32 letters, numbers, dot, dash or underscore.")
+    with db.conn() as c:
+        n = c.execute("UPDATE users SET username=%s, pw_hash=%s WHERE id=%s AND pw_hash=%s",
+                      (body.username, security.hash_password(body.new), u["id"], security.NO_PASSWORD)).rowcount
+        if not n:
+            raise HTTPException(409, "This account already has a password.")
+        tok = security.new_session(c, u["id"])
+    security.set_cookie(response, tok)
     return {"ok": True}
 
 

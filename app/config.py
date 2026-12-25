@@ -21,6 +21,12 @@ MODELS_DIR = Path(os.environ.get("FM_MODELS_DIR", Path(__file__).resolve().paren
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
 # ---- access -------------------------------------------------------------
+# "" = no login on a fresh install used only on this PC | "1" = always ask | "0" = never ask (needs exactly one account).
+LOGIN = {"1": "1", "true": "1", "yes": "1", "on": "1", "0": "0", "false": "0", "no": "0", "off": "0"}.get(
+    os.environ.get("FM_LOGIN", "").strip().lower(), "")
+# The address the port is published on. Anything but this PC itself, or an unknown address, always means a login.
+BIND = os.environ.get("FM_BIND", "").strip()
+LOCAL_ONLY = BIND in ("127.0.0.1", "localhost", "::1", "[::1]")
 SIGNUP_OPEN = _b("FM_SIGNUP", True)           # anyone may create an account
 SETUP_CODE = os.environ.get("FM_SETUP_CODE", "")  # required to create the very first (admin) account
 SECURE_COOKIE = _b("FM_SECURE_COOKIE", False)   # set 1 behind HTTPS

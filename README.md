@@ -17,7 +17,7 @@ this credit stays (see [Licence and credit](#licence-and-credit)).
   Whole folders can be uploaded, and an existing archive (external drive, NAS) can be indexed **in place** without copying.
 - **Busy servers.** PostgreSQL + pgvector, a durable job queue, and as many indexing workers as you have CPU cores.
   Uploads and searches stay fast while indexing runs in the background.
-- **Many people.** Sign-up, per-account private libraries, storage quotas, an admin panel, full account deletion.
+- **No login on your own PC**, or many people: sign-up, per-account private libraries, storage quotas, an admin panel, full account deletion.
 - **Phone-first.** Installable app (PWA), bottom tab bar, camera/selfie search, six themes.
 - **Private.** Nothing leaves your server. Accounts cannot see each other's files.
 
@@ -34,15 +34,31 @@ cp .env.example .env          # Windows PowerShell: copy .env.example .env
 docker compose up -d --build
 ```
 
-Open <http://localhost:8000>. The first account you create becomes the admin.
+Open <http://localhost:8000>. It opens straight away, with no login, and only on this PC.
 More indexing power: `docker compose up -d --scale worker=4`. A public HTTPS site: see **[DEPLOY.md](DEPLOY.md)**.
 
 Index photos you already have on the server (no re-upload):
 
 ```bash
 # in .env:  FM_IMPORT_PATH=D:/Photos     (or /mnt/archive)   then:  docker compose up -d
-docker compose exec api python -m app.import_folder --user YOURNAME /import
+docker compose exec api python -m app.import_folder /import      # with several accounts add: --user NAME
 ```
+
+## Who can open it
+
+| You want | In `.env` | What happens |
+|---|---|---|
+| Just you, on your own PC (default) | nothing | No login. Only this PC can connect, at `localhost`. |
+| A password on your own PC | nothing | Press **Account → Ask for a password**. |
+| Family or friends on your Wi-Fi | `FM_LOGIN=1` and `FM_BIND=0.0.0.0` | Everyone signs in to their own private library. |
+| A public site or a tunnel | `FM_LOGIN=1`, then see [DEPLOY.md](DEPLOY.md) | Same, over HTTPS. |
+
+Run `docker compose up -d` after changing `.env`. If you already used FaceMatch without a login, press **Ask for a password**
+*before* you share it, so that your library has one.
+
+Without a login, FaceMatch refuses anything that isn't its own page on this PC: other devices, tunnels, and other websites open
+in your browser. Anyone who can use your PC can see the library. An install that already has accounts keeps asking for the login
+after an update, and one with several accounts can never be opened without it.
 
 ## How it works
 
@@ -74,7 +90,7 @@ docker compose exec api python -m app.import_folder --user YOURNAME /import
 | Search, one account, 300k faces (exact) | 86 ms |
 | Database size | ≈ 1.4 KB per face (vector + index) plus a ~3 KB thumbnail crop |
 
-Numbers come from a 16-core test machine; your hardware will differ. `pytest` runs 35 tests (indexing, video timestamps,
+Numbers come from a 16-core test machine; your hardware will differ. `pytest` runs 59 tests (no-login mode, indexing, video timestamps,
 resumable upload, isolation between accounts, quotas, throttling, corrupt files, account deletion, folder import).
 
 ## Honest limits

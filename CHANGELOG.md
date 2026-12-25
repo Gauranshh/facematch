@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.3.0 - no login on your own PC
+- A new install opens straight into the app, as one local owner, and only on the PC it runs on. *Account → Ask for a password* or
+  `FM_LOGIN=1` turns the login on.
+- **Updating:** installs that have accounts keep their login, photos and index. The port is now open to this PC only. If other devices
+  on your network use your FaceMatch, add `FM_LOGIN=1` and `FM_BIND=0.0.0.0` to `.env` before you update.
+- Without a login, requests from other devices, tunnels, other host names and other websites are refused.
+- `app.import_folder` no longer needs `--user` when there is only one account.
+
 ## 4.2.0 - relatives no longer match as you
 - Benchmarked on LFW (13,233 public photos, 5,749 people) plus 36 parent–child and sibling pairs found in it; see BENCHMARK.md.
   SFace at 0.363 (what 4.0 installs used): 72% precision, 13% of mother–child photo pairs matched.

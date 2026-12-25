@@ -17,7 +17,7 @@ Rule of thumb: API processes ≈ cores/2, worker processes ≈ the rest. Put the
 cp .env.example .env
 ```
 
-Set at least: `POSTGRES_PASSWORD` (long, random), `FM_DOMAIN`, `FM_SECURE_COOKIE=1`, `FM_TRUST_PROXY=1`,
+Set at least: `FM_LOGIN=1` (people must sign in), `POSTGRES_PASSWORD` (long, random), `FM_DOMAIN`, `FM_SECURE_COOKIE=1`, `FM_TRUST_PROXY=1`,
 `FM_SETUP_CODE` (any secret; required for creating the first admin so nobody can claim a fresh server),
 `FM_DATA_PATH` (e.g. `/mnt/bigdisk/facematch`), `FM_QUOTA_GB`. Tune `PG_SHARED_BUFFERS` (~25% of RAM) and `PG_CACHE_SIZE` (~75%).
 
@@ -33,6 +33,7 @@ Caddy gets and renews the certificate automatically (see `deploy/Caddyfile`). Op
 admin account with your setup code, then decide in **Account → Server** whether anyone can sign up.
 
 No domain? Run it at home and put it behind a tunnel (Cloudflare Tunnel, Tailscale) instead of opening ports.
+The tunnel can point at `http://localhost:8000`, so `FM_BIND` can stay `127.0.0.1`; other devices on your own Wi-Fi need `FM_BIND=0.0.0.0`.
 
 ## 4. Operate
 

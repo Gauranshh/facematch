@@ -20,7 +20,7 @@ from . import config, db, jobs, storage
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder")
-    ap.add_argument("--user", required=True, help="account that will own the files")
+    ap.add_argument("--user", help="account that will own the files (not needed when there is only one)")
     ap.add_argument("--copy", action="store_true", help="copy files instead of linking them")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
@@ -31,9 +31,15 @@ def main(argv=None):
     storage.ensure_dirs()
     n = skipped = 0
     with db.conn() as c:
-        u = c.execute("SELECT id FROM users WHERE lower(username)=lower(%s)", (a.user,)).fetchone()
-        if not u:
-            sys.exit(f"No account called {a.user!r}. Create it in the app first.")
+        if a.user:
+            u = c.execute("SELECT id FROM users WHERE lower(username)=lower(%s)", (a.user,)).fetchone()
+            if not u:
+                sys.exit(f"No account called {a.user!r}. Create it in the app first.")
+        else:
+            rows = c.execute("SELECT id FROM users LIMIT 2").fetchall()
+            if len(rows) != 1:
+                sys.exit("Say whose files these are with --user NAME." if rows else "No account yet. Open FaceMatch once first.")
+            u = rows[0]
         uid = u["id"]
         known = {(r["rel_path"] or "") + "/" + r["name"] + "|" + str(r["size"])
                  for r in c.execute("SELECT rel_path, name, size FROM media WHERE user_id=%s", (uid,)).fetchall()}

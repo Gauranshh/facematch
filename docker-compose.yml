@@ -1,5 +1,5 @@
 # FaceMatch 4 — everything in one command:   docker compose up -d --build
-# Then open http://localhost:8000  (the first account you create becomes the admin).
+# Then open http://localhost:8000  (no login, this PC only; to share it see "Who can open it" in README.md).
 #
 # More indexing power:    docker compose up -d --scale worker=4
 # Public HTTPS site:      docker compose --profile https up -d      (see DEPLOY.md)
@@ -49,7 +49,11 @@ services:
 
   api:
     <<: *app
-    ports: ["${FM_PORT:-8000}:8000"]
+    # Only this PC can connect unless FM_BIND says otherwise. The app is told the same value, so it knows when to ask for a login.
+    ports: ["${FM_BIND:-127.0.0.1}:${FM_PORT:-8000}:8000"]
+    environment:
+      FM_DATABASE_URL: postgresql://facematch:${POSTGRES_PASSWORD:-change-me}@db:5432/facematch
+      FM_BIND: ${FM_BIND:-127.0.0.1}
     deploy: {resources: {limits: {memory: 2g}}}
 
   worker:

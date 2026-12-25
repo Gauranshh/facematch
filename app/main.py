@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, config, db, models, storage
+from . import __version__, config, db, models, security, storage
 from .api_admin import router as admin_router
 from .api_auth import router as auth_router
 from .api_media import router as media_router
@@ -23,7 +23,12 @@ async def lifespan(app):
     db.pool()
     with db.conn() as c:
         n = c.execute("SELECT count(*) AS n FROM users").fetchone()["n"]
-        if n == 0 and config.SETUP_CODE:
+        security.ensure_local_owner(c)
+        if security.open_owner(c):
+            log.info("No login: FaceMatch opens straight away, on this PC only. Set FM_LOGIN=1 to ask for one.")
+        elif config.LOGIN == "0":
+            log.warning("FM_LOGIN=0 is ignored and people must sign in: it needs FM_BIND=127.0.0.1 and exactly one account.")
+        elif n == 0 and config.SETUP_CODE:
             log.info("No accounts yet. The first sign-up needs the setup code from FM_SETUP_CODE.")
     try:
         models.ensure()
@@ -50,6 +55,7 @@ async def guard(request: Request, call_next):
     h = resp.headers
     h["X-Content-Type-Options"] = "nosniff"
     h["Referrer-Policy"] = "same-origin"
+    h["Cross-Origin-Resource-Policy"] = "same-origin"      # other sites can't embed photos
     h["Content-Security-Policy"] = CSP
     h["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
     if config.SECURE_COOKIE:

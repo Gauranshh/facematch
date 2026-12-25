@@ -17,7 +17,7 @@ export async function mountAccount(el, me, onLogout) {
   const ios = /iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const children = [
-    h('div', { class: 'page-h' }, h('h2', {}, me.username), h('p', {}, me.role === 'admin' ? 'Admin' : 'Member')),
+    h('div', { class: 'page-h' }, h('h2', {}, me.login ? me.username : 'This PC'), h('p', {}, !me.login ? 'No login needed' : me.role === 'admin' ? 'Admin' : 'Member')),
     st ? h('div', { class: 'card2' }, h('h3', {}, 'Your library'),
       h('div', { class: 'stat-grid' },
         stat(st.photos, 'photos'), stat(st.videos, 'videos'), stat(st.faces, 'faces found'),
@@ -29,8 +29,12 @@ export async function mountAccount(el, me, onLogout) {
           if (!deferredInstall) return toast('Use your browser menu → “Install app” / “Add to Home screen”.');
           deferredInstall.prompt(); deferredInstall = null;
         } }, 'Install FaceMatch')) : null,
-    me.role === 'admin' ? h('div', { id: 'admin' }) : null,
-    h('div', { class: 'card2' }, h('h3', {}, 'Account'),
+    me.role === 'admin' && me.login ? h('div', { id: 'admin' }) : null,
+    !me.login ? h('div', { class: 'card2' }, h('h3', {}, 'Login'),
+      h('p', { class: 'muted', style: 'margin:0 0 14px' }, 'FaceMatch opens without a login and only on this PC. Anyone who can use this PC can see your library. FaceMatch stores face signatures of the people in your photos; see ',
+        h('a', { href: '/privacy', target: '_blank' }, 'Privacy'), '.'),
+      me.hasPassword ? null : h('button', { class: 'btn', onclick: firstPwSheet }, 'Ask for a password')) : null,
+    !me.login ? null : h('div', { class: 'card2' }, h('h3', {}, 'Account'),
       h('div', { class: 'chips' },
         h('button', { class: 'btn', onclick: pwSheet }, 'Change password'),
         h('button', { class: 'btn', onclick: async () => { await api('/api/auth/logout', { method: 'POST' }); onLogout(); } }, 'Sign out'),
@@ -39,8 +43,18 @@ export async function mountAccount(el, me, onLogout) {
     credit(),
   ];
   el.replaceChildren(h('div', { class: 'wrap' }, children));
-  if (me.role === 'admin') adminPanel(el.querySelector('#admin'));
+  if (me.role === 'admin' && me.login) adminPanel(el.querySelector('#admin'));
 
+  function firstPwSheet() {
+    const u = h('input', { autocomplete: 'username', required: true, minlength: 3, maxlength: 32, autocapitalize: 'none', value: me.username });
+    const n = h('input', { type: 'password', autocomplete: 'new-password', required: true, minlength: 8 }), e = h('div', { class: 'err', role: 'alert' });
+    const close = sheet('Ask for a password', h('form', { onsubmit: async ev => {
+      ev.preventDefault();
+      try { await api('/api/me/first-password', { method: 'POST', json: { username: u.value, new: n.value } }); close(); toast('Password set'); onLogout(); } catch (x) { e.textContent = x.message; }
+    } }, h('p', { class: 'muted' }, 'From now on FaceMatch asks for this username and password. Your library stays as it is.'),
+    h('label', { class: 'field' }, h('span', {}, 'Username'), u), h('label', { class: 'field' }, h('span', {}, 'Password (8+ characters)'), n), e,
+    h('button', { class: 'btn primary', type: 'submit' }, 'Save')));
+  }
   function pwSheet() {
     const o = h('input', { type: 'password', autocomplete: 'current-password' }), n = h('input', { type: 'password', autocomplete: 'new-password', minlength: 8 }), e = h('div', { class: 'err' });
     const close = sheet('Change password', h('form', { onsubmit: async ev => {

@@ -4,6 +4,7 @@ import datetime as dt
 import hashlib
 import hmac
 import os
+import re
 import secrets
 
 from fastapi import HTTPException, Request
@@ -11,6 +12,9 @@ from fastapi import HTTPException, Request
 from . import config, db
 
 COOKIE = "fm_session"
+NO_PASSWORD = "!"          # pw_hash of the local owner until a password is set; never verifies
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "[::1]"}
+PROXY_HEADERS = ("forwarded", "x-forwarded-for", "x-forwarded-host", "x-real-ip", "cf-connecting-ip", "tailscale-user-login")
 
 
 def hash_password(pw: str) -> str:
@@ -67,11 +71,53 @@ def hit(c, key: str):
     c.execute("INSERT INTO rate_events(key) VALUES (%s)", (key,))
 
 
-def user_from_request(request: Request):
-    tok = request.cookies.get(COOKIE)
-    if not tok:
+def open_owner(c):
+    """The account everyone at this PC uses when no login is needed, or None when people must sign in.
+
+    Never opens an install that has more than one account, that other devices can reach, or (unless FM_LOGIN=0 asks for
+    it) whose account has a password, so an update can't silently remove a login.
+    """
+    if config.LOGIN == "1" or not config.LOCAL_ONLY:
         return None
+    rows = c.execute("SELECT id, username, role, theme, quota_bytes, pw_hash FROM users ORDER BY id LIMIT 2").fetchall()
+    if len(rows) != 1:
+        return None
+    u = rows[0]
+    return u if u["pw_hash"] == NO_PASSWORD or config.LOGIN == "0" else None
+
+
+def ensure_local_owner(c):
+    """First start without a login: create the one local account. Safe to call from every server process."""
+    if config.LOGIN == "1" or not config.LOCAL_ONLY or (config.SETUP_CODE and config.LOGIN != "0"):
+        return
+    with c.transaction():
+        c.execute("LOCK TABLE users IN SHARE ROW EXCLUSIVE MODE")
+        if c.execute("SELECT count(*) AS n FROM users").fetchone()["n"] == 0:
+            c.execute("INSERT INTO users(username, pw_hash, role, quota_bytes) VALUES ('owner', %s, 'admin', 0)",
+                      (NO_PASSWORD,))           # quota 0 = no limit: it is their own disk
+
+
+def check_local_request(request: Request):
+    """Without a login the browser is the only proof of who is asking, so accept only this PC's own FaceMatch page."""
+    h = request.headers
+    host = re.sub(r":\d+$", "", h.get("host", "").lower())
+    if host not in LOCAL_HOSTS or any(k in h for k in PROXY_HEADERS):      # DNS rebinding, tunnels, reverse proxies
+        raise HTTPException(403, "FaceMatch has no login here, so it only opens on this PC, at http://localhost. "
+                                 "To use it from elsewhere, set FM_LOGIN=1 in .env.")
+    # Other sites, and other programs' pages on localhost, may not load photos or call the API.
+    if h.get("sec-fetch-site", "same-origin") not in ("same-origin", "none"):
+        raise HTTPException(403, "Cross-site request blocked")
+
+
+def user_from_request(request: Request):
     with db.conn() as c:
+        owner = open_owner(c)
+        if owner:
+            check_local_request(request)
+            return owner
+        tok = request.cookies.get(COOKIE)
+        if not tok:
+            return None
         return c.execute(
             """SELECT u.id, u.username, u.role, u.theme, u.quota_bytes FROM sessions s JOIN users u ON u.id=s.user_id
                WHERE s.token_hash=%s AND s.expires_at > now()""", (_th(tok),)).fetchone()

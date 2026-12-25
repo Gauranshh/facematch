@@ -41,6 +41,7 @@ export function showAuth(root, state) {
         h('div', { class: 'brand' }, h('img', { src: '/static/icon.svg', alt: '' }), 'FaceMatch'),
         h('h1', {}, setup ? 'Set up your server' : signup ? 'Create your account' : 'Find anyone in your library'),
         h('p', { class: 'lead' }, setup ? 'The first account is the admin. You can open or close sign-up later.' : signup ? 'Your photos and videos stay private to you.' : 'Search by face across every photo and video you have uploaded.'),
+        login && !state.has_password ? h('p', { class: 'muted' }, 'The library on this PC has no password yet. On that PC, run: docker compose exec api python -m app.reset_password owner') : null,
         brackets(h('div', { style: 'padding:22px 18px;border-radius:14px;background:var(--panel)' }, form)), swap, credit())));
       user.focus();
     };
